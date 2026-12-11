@@ -75,3 +75,39 @@ function labelStok(int $stok): string
     return "Tersedia";
 }
 
+function tokenCsrf(): string
+{
+    if (empty($_SESSION["token"])) {
+        $_SESSION["token"] = bin2hex(random_bytes(32));
+    }
+
+    return $_SESSION["token"];
+}
+
+function tokenSah(): bool
+{
+    $kiriman = $_POST["token"] ?? "";
+
+    if (!isset($_SESSION["token"]) || $kiriman === "") {
+        return false;
+    }
+
+    return hash_equals($_SESSION["token"], $kiriman);
+}
+
+function ambilBukuSatu(mysqli $koneksi, int $id): array|false
+{
+    $stmt = mysqli_prepare(
+        $koneksi,
+        "SELECT id, judul, penulis, kategori_id, tahun, stok
+         FROM buku
+         WHERE id = ?"
+    );
+
+    mysqli_stmt_bind_param($stmt, "i", $id);
+    mysqli_stmt_execute($stmt);
+
+    return mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
+}
+
+
