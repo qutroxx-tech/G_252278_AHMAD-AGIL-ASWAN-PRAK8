@@ -2,7 +2,9 @@
 require __DIR__ . "/koneksi.php";
 
 $pesan = "";
-$user = "";
+
+// Ambil username terakhir dari cookie
+$user = $_COOKIE["terakhir_masuk"] ?? "";
 
 if (isset($_POST["masuk"])) {
     $user = trim($_POST["user"] ?? "");
@@ -13,20 +15,31 @@ if (isset($_POST["masuk"])) {
     } else {
         $stmt = mysqli_prepare(
             $koneksi,
-            "SELECT id, nama, sandi FROM pengguna WHERE username = ?"
+            "SELECT id, nama, sandi, peran FROM pengguna WHERE username = ?"
         );
 
         mysqli_stmt_bind_param($stmt, "s", $user);
         mysqli_stmt_execute($stmt);
 
-        $baris = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
+        $hasil = mysqli_stmt_get_result($stmt);
+        $baris = mysqli_fetch_assoc($hasil);
 
         if ($baris && password_verify($sandi, $baris["sandi"])) {
+
+            // Simpan username terakhir selama 30 hari
+            setcookie("terakhir_masuk", $user, [
+                "expires" => time() + (30 * 24 * 60 * 60),
+                "path" => "/",
+                "httponly" => true,
+                "samesite" => "Lax"
+            ]);
+
             session_start();
             session_regenerate_id(true);
 
             $_SESSION["id"] = $baris["id"];
             $_SESSION["nama"] = $baris["nama"];
+            $_SESSION["peran"] = $baris["peran"];
 
             header("Location: index.php");
             exit;
@@ -36,6 +49,7 @@ if (isset($_POST["masuk"])) {
     }
 }
 ?>
+
 <!DOCTYPE html>
 <html lang="id">
 

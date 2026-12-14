@@ -1,5 +1,9 @@
 <?php
 require __DIR__ . "/auth.php";
+
+// Halaman ubah buku hanya boleh diakses admin
+butuhPeran("admin");
+
 require __DIR__ . "/koneksi.php";
 require __DIR__ . "/fungsi.php";
 
@@ -88,7 +92,7 @@ require __DIR__ . "/partials/header.php";
 ?>
 
 <main class="konten">
-    <h1><?= $judulHalaman ?></h1>
+    <h1><?= htmlspecialchars($judulHalaman) ?></h1>
     <p>Ubah isian, lalu simpan. Nomor baris tidak dapat diubah.</p>
 
     <?php if ($errors !== []): ?>

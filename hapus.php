@@ -1,5 +1,9 @@
 <?php
 require __DIR__ . "/auth.php";
+
+// Hanya admin yang boleh menghapus buku
+butuhPeran("admin");
+
 require __DIR__ . "/koneksi.php";
 require __DIR__ . "/fungsi.php";
 

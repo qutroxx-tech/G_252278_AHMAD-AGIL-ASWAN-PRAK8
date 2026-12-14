@@ -7,7 +7,11 @@ $judulHalaman = "Katalog Buku";
 $kategoriTerpilih = (int) ($_GET["kategori"] ?? 0);
 $pesan = "";
 
+// Periksa peran pengguna
+$isAdmin = ($_SESSION["peran"] ?? "") === "admin";
+
 $teksStatus = [
+    "tambah" => "Buku berhasil ditambahkan.",
     "ubah" => "Data buku berhasil diperbarui.",
     "hapus" => "Data buku berhasil dihapus.",
     "token" => "Sesi formulir tidak sah. Silakan coba lagi.",
@@ -35,6 +39,17 @@ require __DIR__ . "/partials/header.php";
 
 <main class="konten">
     <h1><?= htmlspecialchars($judulHalaman) ?></h1>
+
+    <p class="ringkas">
+        Selamat datang, <?= htmlspecialchars($_SESSION["nama"]) ?>.
+        Peran: <?= $isAdmin ? "ADMIN" : "USER" ?>
+    </p>
+
+    <?php if ($isAdmin): ?>
+        <p>
+            <a href="tambah.php">+ Tambah Buku</a>
+        </p>
+    <?php endif; ?>
 
     <p class="ringkas">
         Menampilkan <?= count($buku) ?> judul
@@ -69,7 +84,10 @@ require __DIR__ . "/partials/header.php";
                     <th scope="col">Kategori</th>
                     <th scope="col">Tahun</th>
                     <th scope="col">Stok</th>
-                    <th scope="col">Aksi</th>
+
+                    <?php if ($isAdmin): ?>
+                        <th scope="col">Aksi</th>
+                    <?php endif; ?>
                 </tr>
             </thead>
 
@@ -81,9 +99,7 @@ require __DIR__ . "/partials/header.php";
                         </td>
 
                         <td><?= htmlspecialchars($b["penulis"]) ?></td>
-
                         <td><?= htmlspecialchars($b["kategori"]) ?></td>
-
                         <td><?= $b["tahun"] ?></td>
 
                         <td>
@@ -91,24 +107,25 @@ require __DIR__ . "/partials/header.php";
                             <?= labelStok((int) $b["stok"]) ?>
                         </td>
 
-                        <td>
-                            <a href="ubah.php?id=<?= (int) $b["id"] ?>">
-                                Ubah
-                            </a>
+                        <?php if ($isAdmin): ?>
+                            <td>
+                                <a href="ubah.php?id=<?= (int) $b["id"] ?>">
+                                    Ubah
+                                </a>
 
-                            <form action="hapus.php" method="post" style="display:inline"
-                                onsubmit="return confirm('Yakin ingin menghapus buku ini?')">
+                                <form action="hapus.php" method="post" style="display:inline"
+                                    onsubmit="return confirm('Yakin ingin menghapus buku ini?')">
 
-                                <input type="hidden" name="id" value="<?= (int) $b["id"] ?>">
+                                    <input type="hidden" name="id" value="<?= (int) $b["id"] ?>">
 
-                                <input type="hidden" name="token" value="<?= htmlspecialchars(tokenCsrf()) ?>">
+                                    <input type="hidden" name="token" value="<?= htmlspecialchars(tokenCsrf()) ?>">
 
-                                <button type="submit" class="tombol-hapus">
-                                    Hapus
-                                </button>
-
-                            </form>
-                        </td>
+                                    <button type="submit" class="tombol-hapus">
+                                        Hapus
+                                    </button>
+                                </form>
+                            </td>
+                        <?php endif; ?>
                     </tr>
                 <?php endforeach; ?>
             </tbody>

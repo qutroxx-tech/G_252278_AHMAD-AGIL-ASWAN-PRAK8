@@ -1,5 +1,9 @@
 <?php
 require __DIR__ . "/auth.php";
+
+// Batasi halaman ini khusus admin
+butuhPeran("admin");
+
 require __DIR__ . "/koneksi.php";
 require __DIR__ . "/fungsi.php";
 
